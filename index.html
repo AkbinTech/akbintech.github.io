@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AkbinTech — Flagship Store</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes flyToCart {
+      0%   { transform: translate(0,0) scale(1); opacity: 1; }
+      80%  { transform: translate(var(--tx), var(--ty)) scale(0.4); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+    @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    @keyframes fadeIn  { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #030712; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useRef } = React;
+const VOR = "$";
+
+const categoryArt = {
+  CPU: ({color="#22c55e"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      <rect x="140" y="60" width="120" height="100" rx="8" fill="#1e293b" stroke={color} strokeWidth="2"/>
+      <rect x="155" y="75" width="90" height="70" rx="4" fill="#0f172a" stroke={color} strokeWidth="1.5"/>
+      {[0,1,2,3,4,5].map(i=><rect key={i} x={163+i*13} y={83} width="8" height="8" rx="1" fill={color} opacity="0.7"/>)}
+      {[0,1,2,3,4,5].map(i=><rect key={i} x={163+i*13} y={97} width="8" height="8" rx="1" fill={color} opacity="0.5"/>)}
+      {[0,1,2,3,4,5].map(i=><rect key={i} x={163+i*13} y={111} width="8" height="8" rx="1" fill={color} opacity="0.3"/>)}
+      {[0,1,2,3].map(i=><line key={i} x1="140" y1={75+i*22} x2="120" y2={75+i*22} stroke={color} strokeWidth="2"/>)}
+      {[0,1,2,3].map(i=><line key={i} x1="260" y1={75+i*22} x2="280" y2={75+i*22} stroke={color} strokeWidth="2"/>)}
+      {[0,1,2].map(i=><line key={i} x1={165+i*30} y1="60" x2={165+i*30} y2="40" stroke={color} strokeWidth="2"/>)}
+      {[0,1,2].map(i=><line key={i} x1={165+i*30} y1="160" x2={165+i*30} y2="180" stroke={color} strokeWidth="2"/>)}
+      <text x="200" y="210" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN SILICON</text>
+    </svg>),
+  GPU: ({color="#34d399"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      <rect x="60" y="75" width="280" height="90" rx="8" fill="#1e293b" stroke={color} strokeWidth="2"/>
+      <rect x="75" y="88" width="80" height="64" rx="4" fill="#0f172a" stroke={color} strokeWidth="1.5"/>
+      {[0,1,2].map(i=><circle key={i} cx={95+i*22} cy={120} r="16" fill="#0f172a" stroke={color} strokeWidth="1.5"/>)}
+      {[0,1,2].map(i=><circle key={i} cx={95+i*22} cy={120} r="8" fill={color} opacity="0.3"/>)}
+      <rect x="170" y="95" width="150" height="50" rx="3" fill="#0f172a" stroke={color} strokeWidth="1" opacity="0.7"/>
+      {[0,1,2,3,4].map(i=><rect key={i} x={178+i*28} y={102} width="18" height="36" rx="2" fill={color} opacity={0.15+i*0.1}/>)}
+      {[0,1,2,3,4,5,6].map(i=><rect key={i} x={80+i*34} y="165" width="20" height="8" rx="2" fill={color} opacity="0.5"/>)}
+      <text x="200" y="210" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN RADIANCE</text>
+    </svg>),
+  Mobile: ({color="#2dd4bf"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      <rect x="155" y="30" width="90" height="160" rx="14" fill="#1e293b" stroke={color} strokeWidth="2"/>
+      <rect x="163" y="50" width="74" height="110" rx="6" fill="#0f172a"/>
+      <circle cx="200" cy="170" r="7" fill="none" stroke={color} strokeWidth="1.5"/>
+      <rect x="185" y="38" width="30" height="4" rx="2" fill={color} opacity="0.5"/>
+      {[0,1,2].map(i=><rect key={i} x={170+i*22} y={62+i*15} width="14" height="10" rx="2" fill={color} opacity={0.3+i*0.2}/>)}
+      <rect x="170" y="118" width="60" height="8" rx="2" fill={color} opacity="0.2"/>
+      <rect x="170" y="130" width="44" height="8" rx="2" fill={color} opacity="0.15"/>
+      <text x="200" y="210" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN NOVA</text>
+    </svg>),
+  Server: ({color="#22d3ee"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      {[0,1,2,3].map(i=><g key={i}>
+        <rect x="80" y={30+i*45} width="240" height="36" rx="4" fill="#1e293b" stroke={color} strokeWidth="1.5"/>
+        <circle cx="108" cy={48+i*45} r="6" fill={color} opacity={i===1?1:0.3}/>
+        <rect x="125" y={40+i*45} width="120" height="5" rx="2" fill={color} opacity="0.2"/>
+        <rect x="125" y={50+i*45} width="80" height="5" rx="2" fill={color} opacity="0.15"/>
+        {[0,1,2,3].map(j=><rect key={j} x={265+j*12} y={42+i*45} width="8" height="12" rx="1" fill={color} opacity="0.4"/>)}
+      </g>)}
+      <text x="200" y="210" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN THRONE</text>
+    </svg>),
+  "AI/ML": ({color="#a3e635"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      <circle cx="200" cy="105" r="50" fill="none" stroke={color} strokeWidth="1.5" opacity="0.4"/>
+      <circle cx="200" cy="105" r="30" fill="none" stroke={color} strokeWidth="1.5" opacity="0.6"/>
+      <circle cx="200" cy="105" r="12" fill={color} opacity="0.8"/>
+      {[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return(<g key={i}>
+        <circle cx={200+50*Math.cos(a)} cy={105+50*Math.sin(a)} r="5" fill={color} opacity="0.7"/>
+        <line x1={200+18*Math.cos(a)} y1={105+18*Math.sin(a)} x2={200+45*Math.cos(a)} y2={105+45*Math.sin(a)} stroke={color} strokeWidth="1" opacity="0.4"/>
+      </g>);})}
+      <text x="200" y="210" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN SERAPH</text>
+    </svg>),
+  Monitor: ({color="#60a5fa"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      <rect x="60" y="30" width="280" height="160" rx="10" fill="#1e293b" stroke={color} strokeWidth="2"/>
+      <rect x="72" y="42" width="256" height="120" rx="4" fill="#0f172a"/>
+      {[0,1,2,3].map(i=><rect key={i} x="72" y={42+i*30} width="256" height="28" fill={color} opacity={0.03+i*0.02}/>)}
+      <rect x="155" y="170" width="90" height="8" rx="2" fill={color} opacity="0.4"/>
+      <rect x="180" y="178" width="40" height="8" rx="2" fill={color} opacity="0.3"/>
+      <circle cx="200" cy="82" r="20" fill="none" stroke={color} strokeWidth="1.5" opacity="0.5"/>
+      <polygon points="193,74 193,90 212,82" fill={color} opacity="0.5"/>
+      <text x="200" y="210" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBINVIEW</text>
+    </svg>),
+  Motherboard: ({color="#a78bfa"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      <rect x="60" y="30" width="280" height="170" rx="6" fill="#1e293b" stroke={color} strokeWidth="1.5"/>
+      <rect x="80" y="50" width="70" height="70" rx="4" fill="#0f172a" stroke={color} strokeWidth="1.5"/>
+      {[0,1,2,3,4,5].map(i=><rect key={i} x={88+i*9} y={58} width="6" height="6" rx="1" fill={color} opacity="0.5"/>)}
+      {[0,1,2,3,4,5].map(i=><rect key={i} x={88+i*9} y={70} width="6" height="6" rx="1" fill={color} opacity="0.4"/>)}
+      {[0,1,2,3,4,5].map(i=><rect key={i} x={88+i*9} y={82} width="6" height="6" rx="1" fill={color} opacity="0.3"/>)}
+      <rect x="175" y="50" width="140" height="20" rx="3" fill="#0f172a" stroke={color} strokeWidth="1"/>
+      <rect x="175" y="80" width="140" height="20" rx="3" fill="#0f172a" stroke={color} strokeWidth="1"/>
+      <rect x="175" y="110" width="140" height="20" rx="3" fill="#0f172a" stroke={color} strokeWidth="1"/>
+      {[0,1,2].map(i=><rect key={i} x={80+i*30} y="140" width="24" height="40" rx="2" fill="#0f172a" stroke={color} strokeWidth="1"/>)}
+      <text x="200" y="213" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN BOARD</text>
+    </svg>),
+  RAM: ({color="#c084fc"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      {[0,1].map(j=><g key={j}>
+        <rect x={100+j*100} y="50" width="70" height="130" rx="3" fill="#1e293b" stroke={color} strokeWidth="1.5"/>
+        {[0,1,2,3,4,5,6,7].map(i=><rect key={i} x={108+j*100} y={65+i*13} width="54" height="8" rx="1" fill={color} opacity={0.2+i*0.05}/>)}
+        <rect x={108+j*100} y="55" width="54" height="6" rx="1" fill={color} opacity="0.6"/>
+      </g>)}
+      <text x="200" y="210" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN RAM</text>
+    </svg>),
+  Fan: ({color="#38bdf8"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      <circle cx="200" cy="105" r="75" fill="#1e293b" stroke={color} strokeWidth="2"/>
+      <circle cx="200" cy="105" r="55" fill="#0f172a" stroke={color} strokeWidth="1" opacity="0.5"/>
+      {[0,1,2,3].map(i=>{const a=i*Math.PI/2,cos=Math.cos(a),sin=Math.sin(a);
+        return(<ellipse key={i} cx={200+35*cos} cy={105+35*sin} rx="22" ry="10" fill={color} opacity="0.6" transform={`rotate(${i*90},${200+35*cos},${105+35*sin})`}/>);})}
+      <circle cx="200" cy="105" r="14" fill={color} opacity="0.9"/>
+      <circle cx="200" cy="105" r="6" fill="#0f172a"/>
+      <text x="200" y="210" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN AIRBLADE</text>
+    </svg>),
+  "CPU Cooler": ({color="#818cf8"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      <rect x="140" y="20" width="120" height="130" rx="4" fill="#1e293b" stroke={color} strokeWidth="1.5"/>
+      {[0,1,2,3,4,5,6,7,8,9].map(i=><rect key={i} x="148" y={28+i*12} width="104" height="8" rx="1" fill={color} opacity={0.1+i*0.04}/>)}
+      <rect x="130" y="150" width="140" height="30" rx="4" fill="#1e293b" stroke={color} strokeWidth="1.5"/>
+      {[0,1,2,3,4].map(i=><circle key={i} cx={148+i*26} cy={165} r="10" fill="#0f172a" stroke={color} strokeWidth="1"/>)}
+      <text x="200" y="210" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN CHILL</text>
+    </svg>),
+  "Charging Wire": ({color="#fb923c"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      <rect x="60" y="95" width="30" height="20" rx="3" fill="#1e293b" stroke={color} strokeWidth="2"/>
+      <rect x="50" y="100" width="12" height="10" rx="2" fill={color} opacity="0.8"/>
+      <path d="M90,105 C130,105 130,115 170,115 C210,115 210,105 250,105 C290,105 290,115 310,115" fill="none" stroke={color} strokeWidth="4" strokeLinecap="round"/>
+      <rect x="310" y="97" width="28" height="22" rx="5" fill="#1e293b" stroke={color} strokeWidth="2"/>
+      <rect x="318" y="103" width="12" height="4" rx="1" fill={color} opacity="0.8"/>
+      <rect x="318" y="110" width="12" height="4" rx="1" fill={color} opacity="0.8"/>
+      <text x="200" y="170" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN CABLE</text>
+    </svg>),
+  "Wire Adapter": ({color="#fbbf24"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      <rect x="130" y="60" width="140" height="90" rx="8" fill="#1e293b" stroke={color} strokeWidth="2"/>
+      {[0,1,2,3].map(i=><rect key={i} x={145+i*30} y="76" width="18" height="12" rx="2" fill={color} opacity="0.5"/>)}
+      {[0,1].map(i=><rect key={i} x={155+i*40} y="108" width="22" height="14" rx="2" fill={color} opacity="0.4"/>)}
+      <rect x="185" y="150" width="30" height="10" rx="2" fill={color} opacity="0.6"/>
+      <rect x="100" y="98" width="30" height="14" rx="3" fill={color} opacity="0.5"/>
+      <line x1="100" y1="105" x2="130" y2="105" stroke={color} strokeWidth="2"/>
+      <text x="200" y="210" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN ADAPT</text>
+    </svg>),
+  Mouse: ({color="#fb7185"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      <ellipse cx="200" cy="120" rx="55" ry="75" fill="#1e293b" stroke={color} strokeWidth="2"/>
+      <ellipse cx="200" cy="70" rx="55" ry="35" fill="#0f172a" stroke={color} strokeWidth="1.5"/>
+      <line x1="200" y1="45" x2="200" y2="105" stroke={color} strokeWidth="2" opacity="0.7"/>
+      <rect x="193" y="55" width="14" height="22" rx="7" fill={color} opacity="0.6"/>
+      <circle cx="200" cy="130" r="6" fill={color} opacity="0.4"/>
+      <text x="200" y="210" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN CLICK</text>
+    </svg>),
+  Keyboard: ({color="#f472b6"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      <rect x="50" y="70" width="300" height="100" rx="8" fill="#1e293b" stroke={color} strokeWidth="2"/>
+      {[0,1,2,3].map(row=>[0,1,2,3,4,5,6,7,8,9,10].map(col=>{
+        if(row===3&&col>7) return null;
+        return(<rect key={`${row}-${col}`} x={62+col*26} y={82+row*22} width="20" height="16" rx="3" fill="#0f172a" stroke={color} strokeWidth="1" opacity="0.7"/>);
+      }))}
+      <rect x="140" y={82+3*22} width="96" height="16" rx="3" fill="#0f172a" stroke={color} strokeWidth="1" opacity="0.7"/>
+      <text x="200" y="210" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN KEYS</text>
+    </svg>),
+  "RGB Lights": ({color="#e879f9"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      <rect x="60" y="100" width="280" height="20" rx="4" fill="#1e293b" stroke={color} strokeWidth="1.5"/>
+      {[...Array(18)].map((_,i)=>{const hue=i*20;return(<circle key={i} cx={75+i*16} cy={110} r="5" fill={`hsl(${hue},100%,60%)`} opacity="0.9"/>);})}
+      {[...Array(18)].map((_,i)=>{const hue=i*20,x=75+i*16;return(<ellipse key={i} cx={x} cy={140} rx="8" ry="25" fill={`hsl(${hue},100%,60%)`} opacity="0.08"/>);})}
+      <text x="200" y="210" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN GLOW</text>
+    </svg>),
+  Microphone: ({color="#f87171"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      <rect x="180" y="30" width="40" height="80" rx="20" fill="#1e293b" stroke={color} strokeWidth="2"/>
+      <rect x="186" y="38" width="28" height="60" rx="14" fill="#0f172a"/>
+      {[0,1,2,3,4].map(i=><line key={i} x1="188" y1={48+i*10} x2="212" y2={48+i*10} stroke={color} strokeWidth="1" opacity="0.5"/>)}
+      <path d="M160,95 Q160,135 200,135 Q240,135 240,95" fill="none" stroke={color} strokeWidth="2"/>
+      <line x1="200" y1="135" x2="200" y2="175" stroke={color} strokeWidth="2"/>
+      <rect x="170" y="175" width="60" height="8" rx="4" fill={color} opacity="0.6"/>
+      <text x="200" y="210" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN VOICE</text>
+    </svg>),
+  Headphones: ({color="#facc15"}) => (
+    <svg viewBox="0 0 400 220" style={{width:"100%",height:"11rem"}}><rect width="400" height="220" fill="#0f172a"/>
+      <path d="M130,115 Q130,50 200,50 Q270,50 270,115" fill="none" stroke={color} strokeWidth="4"/>
+      <rect x="110" y="110" width="35" height="55" rx="12" fill="#1e293b" stroke={color} strokeWidth="2"/>
+      <rect x="255" y="110" width="35" height="55" rx="12" fill="#1e293b" stroke={color} strokeWidth="2"/>
+      <rect x="117" y="120" width="21" height="35" rx="8" fill="#0f172a"/>
+      <rect x="262" y="120" width="21" height="35" rx="8" fill="#0f172a"/>
+      <text x="200" y="210" textAnchor="middle" fill={color} fontSize="11" opacity="0.5">AKBIN HEAR</text>
+    </svg>),
+};
+
+const catColors = {
+  CPU:"#22c55e",GPU:"#34d399",Mobile:"#2dd4bf",Server:"#22d3ee","AI/ML":"#a3e635",
+  Monitor:"#60a5fa",Motherboard:"#a78bfa",RAM:"#c084fc",Fan:"#38bdf8","CPU Cooler":"#818cf8",
+  "Charging Wire":"#fb923c","Wire Adapter":"#fbbf24",Mouse:"#fb7185",Keyboard:"#f472b6",
+  "RGB Lights":"#e879f9",Microphone:"#f87171",Headphones:"#facc15",
+};
+
+const ProductArt = ({product}) => {
+  const Art = categoryArt[product.category];
+  const color = catColors[product.category] || "#22c55e";
+  return Art ? <Art color={color}/> : <div style={{width:"100%",height:"11rem",background:"#1f2937",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"2rem"}}>🖥️</div>;
+};
+
+const categoryColorClasses = {
+  CPU:"background:#14532d;color:#86efac",GPU:"background:#064e3b;color:#6ee7b7",Mobile:"background:#0f3460;color:#5eead4",
+  Server:"background:#0c4a6e;color:#67e8f9","AI/ML":"background:#1a2e05;color:#bef264",
+  Monitor:"background:#1e3a5f;color:#93c5fd",Motherboard:"background:#2e1065;color:#c4b5fd",
+  RAM:"background:#3b0764;color:#d8b4fe",Fan:"background:#0c3547;color:#7dd3fc",
+  "CPU Cooler":"background:#1e1b4b;color:#a5b4fc","Charging Wire":"background:#431407;color:#fdba74",
+  "Wire Adapter":"background:#451a03;color:#fcd34d",Mouse:"background:#4c0519;color:#fda4af",
+  Keyboard:"background:#500724;color:#f9a8d4","RGB Lights":"background:#4a044e;color:#f0abfc",
+  Microphone:"background:#450a0a;color:#fca5a5",Headphones:"background:#422006;color:#fde047",
+};
+
+const products = [
+  {id:1,name:"Akbin Apex X1",category:"CPU",desc:"Vorhangia's most powerful consumer processor. 24 cores, 5.8GHz boost.",price:42000,badge:"Flagship"},
+  {id:2,name:"Akbin Apex E5",category:"CPU",desc:"Efficient mid-range CPU for everyday Vorhangian computing. 12 cores.",price:18500},
+  {id:3,name:"Akbin Apex X1 Pro",category:"CPU",desc:"Overclocking-unlocked variant of the X1. 24 cores, 6.2GHz max boost.",price:51000,badge:"New"},
+  {id:4,name:"Akbin Apex X0",category:"CPU",desc:"Entry-level desktop CPU. 8 cores, great for office and school use.",price:9800},
+  {id:5,name:"Akbin Apex Z3",category:"CPU",desc:"HEDT chip for content creators. 32 cores, 128-lane PCIe support.",price:74000},
+  {id:6,name:"Akbin Apex Z3 Ultra",category:"CPU",desc:"The pinnacle of consumer silicon. 48 cores, liquid-cooled reference design.",price:112000,badge:"Flagship"},
+  {id:7,name:"Akbin Apex E3",category:"CPU",desc:"Budget 6-core chip. Powers most entry Vorhangian PCs from Crossline.",price:6400},
+  {id:8,name:"Akbin Apex E7",category:"CPU",desc:"Upper mid-range 16-core chip. Ideal for Helios Systems builds.",price:26000},
+  {id:9,name:"Akbin Apex V1",category:"CPU",desc:"Virtualization-focused CPU with hardware VM isolation. 20 cores.",price:38500},
+  {id:10,name:"Akbin Apex E1 Nano",category:"CPU",desc:"Ultra-low-power 4-core chip for thin clients and IoT devices.",price:3200},
+  {id:51,name:"Akbin Apex GX-1 Sovereign",category:"CPU",desc:"50-core gaming beast clocked at a record-breaking 75.6GHz. Pure frames.",price:280000,badge:"Flagship"},
+  {id:11,name:"Akbin Radiance 900",category:"GPU",desc:"Reference-class GPU. The chip inside every Norgery RTX-V card.",price:67000,badge:"New"},
+  {id:12,name:"Akbin Radiance 700",category:"GPU",desc:"Mid-range graphics silicon. Path-traced gaming ready.",price:34000},
+  {id:13,name:"Akbin Radiance 900 XT",category:"GPU",desc:"Binned 900 silicon with higher clock headroom.",price:82000,badge:"Flagship"},
+  {id:14,name:"Akbin Radiance 500",category:"GPU",desc:"Entry-level GPU for 1080p gaming. Efficient and affordable.",price:16500},
+  {id:15,name:"Akbin Radiance 300",category:"GPU",desc:"Budget iGPU companion die. Integrated into select Apex E-series chips.",price:8800},
+  {id:16,name:"Akbin Radiance Pro 700",category:"GPU",desc:"Workstation variant with ECC VRAM. Used in LSC research labs.",price:58000},
+  {id:17,name:"Akbin Radiance Pro 900",category:"GPU",desc:"Professional rendering and CAD chip. 48GB ECC VRAM.",price:104000,badge:"B2B Pick"},
+  {id:18,name:"Akbin Radiance 700 LE",category:"GPU",desc:"Limited Edition die with golden IHS. Cosmetic variant, same perf.",price:39000},
+  {id:19,name:"Akbin Radiance 600",category:"GPU",desc:"1440p-capable mid-chip. The sweet spot for most Vorhangian gamers.",price:27500},
+  {id:20,name:"Akbin Radiance 900 Titan",category:"GPU",desc:"Dual-die monstrous GPU reference chip. For Namethswin game devs.",price:148000,badge:"Exclusive"},
+  {id:21,name:"Akbin Nova M3",category:"Mobile",desc:"Powers the majority of Vorhangian smartphones and tablets.",price:9800},
+  {id:22,name:"Akbin Nova M3 Lite",category:"Mobile",desc:"Budget mobile chip. Efficient and reliable for entry devices.",price:5200},
+  {id:23,name:"Akbin Nova M5",category:"Mobile",desc:"Flagship mobile SoC. 3nm process, 6-core GPU cluster, 5G modem.",price:15400,badge:"New"},
+  {id:24,name:"Akbin Nova M5 Pro",category:"Mobile",desc:"Pro mobile chip with dedicated NPU for real-time photo AI.",price:19800,badge:"Flagship"},
+  {id:25,name:"Akbin Nova M1",category:"Mobile",desc:"Entry smartphone chip. Found in affordable Vorhangian handsets.",price:3600},
+  {id:26,name:"Akbin Nova T3",category:"Mobile",desc:"Tablet-optimised SoC. Larger die, better thermals for sustained loads.",price:12000},
+  {id:27,name:"Akbin Nova T5",category:"Mobile",desc:"High-end tablet chip with desktop-class GPU for Vorhangian creatives.",price:22000},
+  {id:28,name:"Akbin Nova W1",category:"Mobile",desc:"Wearable chip for smartwatches. Sips power, runs 10 days per charge.",price:2800},
+  {id:29,name:"Akbin Nova W3",category:"Mobile",desc:"Advanced wearable chip with health sensor co-processor.",price:4400},
+  {id:30,name:"Akbin Nova M3 Rugged",category:"Mobile",desc:"Mil-spec hardened M3 variant. Used in Vorhangian military comms devices.",price:18000,badge:"B2B Pick"},
+  {id:31,name:"Akbin Throne S10",category:"Server",desc:"Enterprise server chip. 64 cores, ECC memory, for VantageNode racks.",price:120000,badge:"B2B Pick"},
+  {id:32,name:"Akbin Throne S6",category:"Server",desc:"Mid-tier server silicon for small Vorhangian data centers.",price:78000},
+  {id:33,name:"Akbin Throne S10 Plus",category:"Server",desc:"128-core behemoth. Runs entire Vorhangian government cloud segments.",price:195000,badge:"Flagship"},
+  {id:34,name:"Akbin Throne S4",category:"Server",desc:"Entry server chip for SMBs and small offices. 32 cores.",price:44000},
+  {id:35,name:"Akbin Throne S2",category:"Server",desc:"NAS and edge server chip. Low-power, fanless-capable design.",price:22000},
+  {id:36,name:"Akbin Throne HPC-1",category:"Server",desc:"HPC-optimised chip with on-die interconnect fabric. VARC-approved.",price:260000,badge:"Exclusive"},
+  {id:37,name:"Akbin Throne S8",category:"Server",desc:"96-core chip for hyperscale cloud deployments. Powers Gamechill servers.",price:154000},
+  {id:38,name:"Akbin Throne S6 Secure",category:"Server",desc:"S6 with hardware-enforced encryption. Used in Vorhangian banking.",price:92000},
+  {id:39,name:"Akbin Throne NE-1",category:"Server",desc:"Network edge processor. Handles packet routing at 400Gbps line rate.",price:68000},
+  {id:40,name:"Akbin Throne S10 Gov",category:"Server",desc:"Government-certified S10 variant. Classified memory partitioning.",price:210000,badge:"B2B Pick"},
+  {id:41,name:"Akbin Seraph AI-1",category:"AI/ML",desc:"Vorhangia's first dedicated AI accelerator chip. Powers VARC research.",price:195000,badge:"Exclusive"},
+  {id:42,name:"Akbin Seraph AI-1 Lite",category:"AI/ML",desc:"AI inference chip for edge deployments and government systems.",price:88000},
+  {id:43,name:"Akbin Seraph AI-2",category:"AI/ML",desc:"Second-gen AI chip. 2× the TOPS of AI-1 with half the power draw.",price:245000,badge:"New"},
+  {id:44,name:"Akbin Seraph AI-2 Pro",category:"AI/ML",desc:"Flagship training accelerator. Used in VARC's national LLM project.",price:320000,badge:"Flagship"},
+  {id:45,name:"Akbin Seraph Vision-1",category:"AI/ML",desc:"Computer vision ASIC. Real-time object detection for Vorhangian cameras.",price:52000},
+  {id:46,name:"Akbin Seraph Vision-3",category:"AI/ML",desc:"Advanced vision chip with on-die ISP. Used in LumenVeritas Imaging gear.",price:74000},
+  {id:47,name:"Akbin Seraph Edge-1",category:"AI/ML",desc:"Tiny AI chip for IoT and smart home devices. Fits in a thimble.",price:6800},
+  {id:48,name:"Akbin Seraph Edge-3",category:"AI/ML",desc:"Edge AI chip for drones and military autonomous systems.",price:28000,badge:"B2B Pick"},
+  {id:49,name:"Akbin Seraph NPU-1",category:"AI/ML",desc:"Standalone NPU die that pairs with any Apex CPU for AI workloads.",price:41000},
+  {id:50,name:"Akbin Seraph Cluster-1",category:"AI/ML",desc:"8-chip AI cluster module. A single tray of national intelligence.",price:890000,badge:"Exclusive"},
+  {id:100,name:"AkbinView 27 FHD",category:"Monitor",desc:"27-inch 1080p IPS panel. 165Hz, great for budget Vorhangian setups.",price:12000},
+  {id:101,name:"AkbinView 27 QHD",category:"Monitor",desc:"27-inch 1440p IPS. 240Hz, perfect pairing for a Radiance 700.",price:22000},
+  {id:102,name:"AkbinView 32 4K",category:"Monitor",desc:"32-inch 4K OLED. 144Hz, HDR1400. For the serious Vorhangian setup.",price:48000,badge:"Flagship"},
+  {id:103,name:"AkbinView 24 Esports",category:"Monitor",desc:"24-inch 1080p TN panel. 360Hz, sub-1ms response. VSG tournament approved.",price:18500,badge:"New"},
+  {id:104,name:"AkbinView 49 Ultra",category:"Monitor",desc:"49-inch super-ultrawide curved DQHD. Dual QHD side-by-side in one screen.",price:86000,badge:"Exclusive"},
+  {id:110,name:"Akbin Board ATX-Z1",category:"Motherboard",desc:"ATX flagship board for Apex Z3 series. 20-phase VRM, 5x M.2 slots.",price:28000,badge:"Flagship"},
+  {id:111,name:"Akbin Board ATX-E1",category:"Motherboard",desc:"Mid-range ATX board compatible with all Apex E-series CPUs.",price:14000},
+  {id:112,name:"Akbin Board mATX-E1",category:"Motherboard",desc:"Compact micro-ATX board. Great for small Vorhangian office builds.",price:9500},
+  {id:113,name:"Akbin Board ITX-X1",category:"Motherboard",desc:"Mini-ITX board for Apex X1. Packs flagship power into a tiny form factor.",price:21000},
+  {id:114,name:"Akbin Board ATX-GX",category:"Motherboard",desc:"Gaming-tuned ATX board built for the GX-1 Sovereign. RGB-ready.",price:35000,badge:"New"},
+  {id:120,name:"Akbin RAM DDR5-6000 16GB",category:"RAM",desc:"16GB DDR5 at 6000MHz. CL30 timings. The standard Vorhangian gaming kit.",price:5800},
+  {id:121,name:"Akbin RAM DDR5-6000 32GB",category:"RAM",desc:"32GB DDR5 kit. Dual-channel, perfect for content creation workloads.",price:10500},
+  {id:122,name:"Akbin RAM DDR5-7200 32GB",category:"RAM",desc:"High-performance 32GB kit. Overclocked to 7200MHz for enthusiasts.",price:16000,badge:"New"},
+  {id:123,name:"Akbin RAM DDR5-8000 64GB",category:"RAM",desc:"64GB extreme-performance kit. For the GX-1 Sovereign and Z3 Ultra.",price:38000,badge:"Flagship"},
+  {id:124,name:"Akbin RAM DDR5-6000 8GB",category:"RAM",desc:"Budget 8GB stick. Entry-level Vorhangian systems from Crossline Computing.",price:3200},
+  {id:130,name:"Akbin AirBlade 120mm",category:"Fan",desc:"120mm static pressure fan. 2000RPM, near-silent at idle.",price:1200},
+  {id:131,name:"Akbin AirBlade 140mm",category:"Fan",desc:"140mm high-airflow fan. Great for front intakes on Vorhangian cases.",price:1500},
+  {id:132,name:"Akbin AirBlade 120mm RGB",category:"Fan",desc:"120mm fan with 16 addressable RGB LEDs. Syncs with AkbinTech ecosystem.",price:1800},
+  {id:133,name:"Akbin AirBlade 3-Pack 120mm",category:"Fan",desc:"3-pack of 120mm fans for a complete case refresh.",price:3200},
+  {id:134,name:"Akbin AirBlade Pro 120mm",category:"Fan",desc:"Dual-ball bearing fan rated for 100,000 hours. Near-silent.",price:2400,badge:"New"},
+  {id:140,name:"Akbin Chill 240 AIO",category:"CPU Cooler",desc:"240mm AIO liquid cooler. Handles up to Apex X1 Pro.",price:9800},
+  {id:141,name:"Akbin Chill 360 AIO",category:"CPU Cooler",desc:"360mm AIO for the most demanding Apex chips.",price:15500,badge:"Flagship"},
+  {id:142,name:"Akbin Chill Tower Pro",category:"CPU Cooler",desc:"Dual-tower air cooler. 6 heatpipes, competes with budget AIOs.",price:7200},
+  {id:143,name:"Akbin Chill Tower Mini",category:"CPU Cooler",desc:"Low-profile tower cooler for ITX builds. Fits under 47mm tall.",price:4500},
+  {id:144,name:"Akbin Chill 480 AIO",category:"CPU Cooler",desc:"480mm AIO monster. Designed specifically to cool the GX-1 Sovereign.",price:28000,badge:"New"},
+  {id:150,name:"Akbin Cable USB-C 1m",category:"Charging Wire",desc:"1-meter USB-C to USB-C cable. 100W PD, braided nylon.",price:800},
+  {id:151,name:"Akbin Cable USB-C 2m",category:"Charging Wire",desc:"2-meter extended USB-C cable. Same 100W PD.",price:1100},
+  {id:152,name:"Akbin Cable USB-A to C",category:"Charging Wire",desc:"USB-A to USB-C cable. Backwards compatible for older Vorhangian devices.",price:700},
+  {id:153,name:"Akbin Cable MagCharge",category:"Charging Wire",desc:"Magnetic snap-on charging cable. Compatible with AkbinTech Nova wearables.",price:1500,badge:"New"},
+  {id:154,name:"Akbin Cable Thunderbolt 4",category:"Charging Wire",desc:"Thunderbolt 4 certified cable. 40Gbps data, 100W power, 8K video output.",price:3200},
+  {id:160,name:"Akbin Adapt USB-C Hub 7-in-1",category:"Wire Adapter",desc:"7-in-1 USB-C hub. HDMI, 3x USB-A, SD card, USB-C PD, Ethernet.",price:4500},
+  {id:161,name:"Akbin Adapt HDMI to DP",category:"Wire Adapter",desc:"HDMI 2.1 to DisplayPort 1.4 adapter. Zero signal loss, 4K@144Hz.",price:1800},
+  {id:162,name:"Akbin Adapt USB-C to HDMI",category:"Wire Adapter",desc:"USB-C to HDMI 2.1. Plug your AkbinTech laptop into any AkbinView monitor.",price:1400},
+  {id:163,name:"Akbin Adapt PCIe Riser x16",category:"Wire Adapter",desc:"PCIe x16 riser cable for vertical GPU mounting. Supports PCIe 5.0.",price:3800},
+  {id:164,name:"Akbin Adapt 3.5mm to USB-C",category:"Wire Adapter",desc:"DAC-equipped 3.5mm headphone adapter for USB-C. Hi-Fi grade output.",price:2200},
+  {id:170,name:"Akbin Click G1",category:"Mouse",desc:"Lightweight gaming mouse. 59g, 26K DPI optical sensor, 8 programmable buttons.",price:5500,badge:"New"},
+  {id:171,name:"Akbin Click G1 Wireless",category:"Mouse",desc:"Wireless variant of the G1. 2.4GHz, 70hr battery.",price:8200},
+  {id:172,name:"Akbin Click G3",category:"Mouse",desc:"Flagship gaming mouse. Ambidextrous, 36K DPI, per-key RGB.",price:11000,badge:"Flagship"},
+  {id:173,name:"Akbin Click Office M1",category:"Mouse",desc:"Silent ergonomic mouse for productivity. 3 DPI presets.",price:3200},
+  {id:174,name:"Akbin Click Trackball T1",category:"Mouse",desc:"Precision trackball mouse. Popular among Vorhangian graphic designers.",price:6800},
+  {id:180,name:"Akbin Keys TKL Red",category:"Keyboard",desc:"Tenkeyless mechanical keyboard with linear red switches. RGB per-key.",price:7500},
+  {id:181,name:"Akbin Keys Full Blue",category:"Keyboard",desc:"Full-size keyboard with clicky blue switches. Satisfying tactile feedback.",price:8200},
+  {id:182,name:"Akbin Keys TKL Silent",category:"Keyboard",desc:"TKL with silent linear switches. Gasket-mounted for a premium typing feel.",price:10500,badge:"New"},
+  {id:183,name:"Akbin Keys 65% Compact",category:"Keyboard",desc:"65% layout with arrow keys. Hot-swappable switches, aluminum case.",price:12000,badge:"Flagship"},
+  {id:184,name:"Akbin Keys Membrane Office",category:"Keyboard",desc:"Quiet membrane keyboard for office environments. Spill-resistant.",price:2800},
+  {id:190,name:"Akbin Glow Strip 1m",category:"RGB Lights",desc:"1-meter addressable RGB LED strip. Magnetic mount.",price:1800},
+  {id:191,name:"Akbin Glow Strip 2m",category:"RGB Lights",desc:"2-meter extended RGB strip. Ideal for desk back-lighting.",price:3000},
+  {id:192,name:"Akbin Glow Bias 32\"",category:"RGB Lights",desc:"Bias lighting kit for monitors up to 32 inches. Auto-syncs with screen.",price:4200,badge:"New"},
+  {id:193,name:"Akbin Glow Controller Hub",category:"RGB Lights",desc:"Central RGB controller for up to 8 AkbinTech lighting devices.",price:3500},
+  {id:194,name:"Akbin Glow Desk Mat RGB",category:"RGB Lights",desc:"XL desk mat with built-in RGB edge lighting. 900x400mm, non-slip base.",price:5800,badge:"Flagship"},
+  {id:200,name:"Akbin Voice C1 USB",category:"Microphone",desc:"Cardioid USB condenser mic. Crystal-clear voice capture for Vorhangian streamers.",price:8500},
+  {id:201,name:"Akbin Voice C1 XLR",category:"Microphone",desc:"XLR version of the C1. For Vorhangian podcasters with an audio interface.",price:9800},
+  {id:202,name:"Akbin Voice C3 Pro",category:"Microphone",desc:"Broadcast-quality condenser mic. Multi-pattern: cardioid, omni, bidirectional.",price:18000,badge:"Flagship"},
+  {id:203,name:"Akbin Voice Mini",category:"Microphone",desc:"Clip-on lapel USB-C mic. Tiny and discreet for video calls and lectures.",price:3200},
+  {id:204,name:"Akbin Voice Beam",category:"Microphone",desc:"Beamforming mic bar for desktops. AI noise cancellation powered by Seraph Edge.",price:12500,badge:"New"},
+  {id:210,name:"Akbin Hear H1 Wired",category:"Headphones",desc:"Over-ear wired headphones. 50mm drivers, flat reference sound.",price:6500},
+  {id:211,name:"Akbin Hear H1 Wireless",category:"Headphones",desc:"Wireless H1. Bluetooth 5.3, 40hr battery, ANC, USB-C charging.",price:11000},
+  {id:212,name:"Akbin Hear H3 Pro",category:"Headphones",desc:"Flagship over-ear. Hi-Res certified, planar magnetic drivers, detachable mic.",price:24000,badge:"Flagship"},
+  {id:213,name:"Akbin Hear Buds E1",category:"Headphones",desc:"True wireless earbuds. IPX5, 8hr battery, ANC, Nova W1 chip inside.",price:7200,badge:"New"},
+  {id:214,name:"Akbin Hear Gaming G1",category:"Headphones",desc:"7.1 surround gaming headset. Padded for long VSG sessions, boom mic included.",price:9500},
+];
+
+const categoryColorMap = {
+  CPU:"#14532d:#86efac",GPU:"#064e3b:#6ee7b7",Mobile:"#0f3460:#5eead4",Server:"#0c4a6e:#67e8f9",
+  "AI/ML":"#1a2e05:#bef264",Monitor:"#1e3a5f:#93c5fd",Motherboard:"#2e1065:#c4b5fd",
+  RAM:"#3b0764:#d8b4fe",Fan:"#0c3547:#7dd3fc","CPU Cooler":"#1e1b4b:#a5b4fc",
+  "Charging Wire":"#431407:#fdba74","Wire Adapter":"#451a03:#fcd34d",Mouse:"#4c0519:#fda4af",
+  Keyboard:"#500724:#f9a8d4","RGB Lights":"#4a044e:#f0abfc",Microphone:"#450a0a:#fca5a5",
+  Headphones:"#422006:#fde047",
+};
+
+const BadgeColors = {Flagship:"#16a34a",New:"#2563eb","B2B Pick":"#7c3aed",Exclusive:"#b45309"};
+const categories = ["All","CPU","GPU","Mobile","Server","AI/ML","Monitor","Motherboard","RAM","Fan","CPU Cooler","Charging Wire","Wire Adapter","Mouse","Keyboard","RGB Lights","Microphone","Headphones"];
+
+function App() {
+  const [cart,setCart]=useState([]);
+  const [cartOpen,setCartOpen]=useState(false);
+  const [checkoutOpen,setCheckoutOpen]=useState(false);
+  const [disclaimerSeen,setDisclaimerSeen]=useState(false);
+  const [orderDone,setOrderDone]=useState(false);
+  const [flyItem,setFlyItem]=useState(null);
+  const [filter,setFilter]=useState("All");
+  const [search,setSearch]=useState("");
+  const [form,setForm]=useState({name:"",email:"",card:"",expiry:"",cvv:"",address:""});
+  const cartIconRef=useRef(null);
+
+  const addToCart=(product,e)=>{
+    const rect=e.currentTarget.getBoundingClientRect();
+    const cartRect=cartIconRef.current?.getBoundingClientRect();
+    if(cartRect){
+      setFlyItem({x:rect.left+rect.width/2,y:rect.top+rect.height/2,tx:cartRect.left+cartRect.width/2,ty:cartRect.top+cartRect.height/2,id:Date.now()});
+      setTimeout(()=>setFlyItem(null),700);
+    }
+    setCart(prev=>{const ex=prev.find(i=>i.id===product.id);if(ex)return prev.map(i=>i.id===product.id?{...i,qty:i.qty+1}:i);return[...prev,{...product,qty:1}];});
+  };
+  const removeFromCart=id=>setCart(prev=>prev.filter(i=>i.id!==id));
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const cartCount=cart.reduce((s,i)=>s+i.qty,0);
+  const filtered=products.filter(p=>(filter==="All"||p.category===filter)&&(p.name.toLowerCase().includes(search.toLowerCase())||p.desc.toLowerCase().includes(search.toLowerCase())));
+
+  const CatBadge=({cat})=>{const [bg,fg]=(categoryColorMap[cat]||"#14532d:#86efac").split(":");
+    return <span style={{background:bg,color:fg,fontSize:"0.7rem",fontWeight:700,padding:"2px 8px",borderRadius:"4px"}}>{cat}</span>;};
+
+  return (
+    <div style={{minHeight:"100vh",background:"#030712",color:"white",fontFamily:"system-ui,sans-serif",position:"relative",overflowX:"hidden"}}>
+      {flyItem&&<div style={{position:"fixed",left:flyItem.x,top:flyItem.y,width:16,height:16,borderRadius:"50%",background:"#22c55e",zIndex:9999,pointerEvents:"none",animation:"flyToCart 0.7s ease-in forwards","--tx":`${flyItem.tx-flyItem.x}px`,"--ty":`${flyItem.ty-flyItem.y}px`}}/>}
+
+      {/* Header */}
+      <header style={{position:"sticky",top:0,zIndex:50,background:"#111827",borderBottom:"1px solid #166534",padding:"12px 24px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+        <div style={{display:"flex",alignItems:"center",gap:12}}>
+          <svg viewBox="0 0 200 100" width="110" height="55" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="192" height="92" rx="4" ry="4" fill="white" stroke="#22c55e" strokeWidth="6"/>
+            <rect x="10" y="10" width="180" height="80" rx="2" ry="2" fill="none" stroke="#22c55e" strokeWidth="2"/>
+            <text x="100" y="63" textAnchor="middle" fill="#22c55e" fontSize="32" fontFamily="Georgia,serif">AkbinTech</text>
+          </svg>
+          <span style={{fontSize:"0.75rem",color:"#9ca3af"}}>Flagship Store — Powering Vorhangia</span>
+        </div>
+        <button ref={cartIconRef} onClick={()=>setCartOpen(true)} style={{position:"relative",display:"flex",alignItems:"center",gap:8,background:"#16a34a",border:"none",color:"white",padding:"8px 16px",borderRadius:8,fontWeight:600,cursor:"pointer",fontSize:"0.95rem"}}>
+          🛒 Cart
+          {cartCount>0&&<span style={{position:"absolute",top:-8,right:-8,background:"white",color:"#030712",fontSize:"0.7rem",fontWeight:900,width:20,height:20,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center"}}>{cartCount}</span>}
+        </button>
+      </header>
+
+      {/* B2B Banner */}
+      <div style={{background:"#052e16",borderBottom:"1px solid #166534",padding:"6px 24px",textAlign:"center",fontSize:"0.85rem",color:"#86efac"}}>
+        ℹ️ AkbinTech primarily sells chips to partners like <strong>Norgery</strong>, <strong>Helios Systems</strong>, and <strong>VantageNode</strong>. This flagship store covers our full product lineup.
+      </div>
+
+      {/* Hero */}
+      <section style={{padding:"56px 24px",textAlign:"center",background:"linear-gradient(to bottom,#111827,#030712)"}}>
+        <div style={{color:"#22c55e",fontSize:"0.8rem",fontWeight:600,letterSpacing:"0.15em",textTransform:"uppercase",marginBottom:12}}>Vorhangia's National Tech Giant</div>
+        <h1 style={{fontSize:"clamp(2rem,5vw,3rem)",fontWeight:900,marginBottom:16}}>Built for Vorhangia.<br/>Built for Everything.</h1>
+        <p style={{color:"#9ca3af",maxWidth:560,margin:"0 auto"}}>From silicon to screens, keyboards to coolers — AkbinTech makes the hardware that powers the nation.</p>
+        <div style={{marginTop:12,color:"#22c55e",fontWeight:600}}>{products.length} products · {categories.length-1} categories</div>
+      </section>
+
+      {/* Search */}
+      <div style={{padding:"0 24px 16px",maxWidth:560,margin:"0 auto"}}>
+        <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search products..."
+          style={{width:"100%",background:"#1f2937",border:"1px solid #374151",borderRadius:12,padding:"10px 16px",color:"white",fontSize:"0.95rem",outline:"none"}}/>
+      </div>
+
+      {/* Filter */}
+      <div style={{display:"flex",gap:8,padding:"0 24px 24px",flexWrap:"wrap",justifyContent:"center"}}>
+        {categories.map(c=>(
+          <button key={c} onClick={()=>setFilter(c)} style={{padding:"6px 14px",borderRadius:999,fontSize:"0.75rem",fontWeight:600,cursor:"pointer",border:"none",background:filter===c?"#22c55e":"#1f2937",color:filter===c?"#030712":"#d1d5db"}}>
+            {c}{c!=="All"&&` (${products.filter(p=>p.category===c).length})`}
+          </button>
+        ))}
+      </div>
+
+      {/* Grid */}
+      <main style={{padding:"0 24px 64px",display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(260px,1fr))",gap:20,maxWidth:1400,margin:"0 auto"}}>
+        {filtered.length===0?<div style={{gridColumn:"1/-1",textAlign:"center",color:"#6b7280",padding:"64px 0"}}>No products found.</div>
+        :filtered.map(p=>(
+          <div key={p.id} style={{background:"#111827",border:"1px solid #1f2937",borderRadius:12,overflow:"hidden",display:"flex",flexDirection:"column",transition:"border-color 0.2s"}}
+            onMouseEnter={e=>e.currentTarget.style.borderColor="#166534"} onMouseLeave={e=>e.currentTarget.style.borderColor="#1f2937"}>
+            <div style={{position:"relative"}}>
+              <ProductArt product={p}/>
+              {p.badge&&<span style={{position:"absolute",top:8,right:8,background:BadgeColors[p.badge]||"#16a34a",color:"white",fontSize:"0.7rem",fontWeight:700,padding:"2px 8px",borderRadius:4}}>{p.badge}</span>}
+            </div>
+            <div style={{padding:16,display:"flex",flexDirection:"column",gap:8,flex:1}}>
+              <CatBadge cat={p.category}/>
+              <div style={{fontWeight:900,fontSize:"0.95rem"}}>{p.name}</div>
+              <div style={{color:"#9ca3af",fontSize:"0.8rem",flex:1}}>{p.desc}</div>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",paddingTop:8}}>
+                <div style={{color:"#22c55e",fontWeight:900,fontSize:"1.1rem"}}>{VOR}{p.price.toLocaleString()}</div>
+                <button onClick={e=>addToCart(p,e)} style={{background:"#16a34a",border:"none",color:"white",fontWeight:600,padding:"6px 14px",borderRadius:8,cursor:"pointer",fontSize:"0.85rem"}}>+ Add</button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </main>
+
+      <footer style={{textAlign:"center",color:"#4b5563",fontSize:"0.75rem",padding:"24px",borderTop:"1px solid #1f2937"}}>
+        AkbinTech is a fictional company from the Vorhangia worldbuilding project. All product SVG illustrations are original works.
+      </footer>
+
+      {/* Cart */}
+      {cartOpen&&<div style={{position:"fixed",inset:0,zIndex:50,display:"flex"}}>
+        <div style={{flex:1,background:"rgba(0,0,0,0.5)"}} onClick={()=>setCartOpen(false)}/>
+        <div style={{width:"100%",maxWidth:360,background:"#111827",borderLeft:"1px solid #374151",display:"flex",flexDirection:"column",animation:"slideIn 0.25s ease"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"16px 20px",borderBottom:"1px solid #374151"}}>
+            <strong>Your Cart</strong>
+            <button onClick={()=>setCartOpen(false)} style={{background:"none",border:"none",color:"#9ca3af",fontSize:"1.2rem",cursor:"pointer"}}>✕</button>
+          </div>
+          <div style={{flex:1,overflowY:"auto",padding:"16px 20px",display:"flex",flexDirection:"column",gap:12}}>
+            {cart.length===0?<div style={{color:"#6b7280",textAlign:"center",marginTop:40}}>Your cart is empty.</div>
+            :cart.map(i=>(
+              <div key={i.id} style={{background:"#1f2937",borderRadius:8,padding:12,display:"flex",gap:12,alignItems:"flex-start"}}>
+                <div style={{width:56,height:56,overflow:"hidden",borderRadius:6,flexShrink:0}}><ProductArt product={i}/></div>
+                <div style={{flex:1}}>
+                  <div style={{fontWeight:700,fontSize:"0.85rem"}}>{i.name}</div>
+                  <div style={{color:"#9ca3af",fontSize:"0.75rem"}}>Qty: {i.qty} × {VOR}{i.price.toLocaleString()}</div>
+                  <button onClick={()=>removeFromCart(i.id)} style={{background:"none",border:"none",color:"#f87171",fontSize:"0.75rem",cursor:"pointer",padding:0,marginTop:4}}>Remove</button>
+                </div>
+              </div>
+            ))}
+          </div>
+          {cart.length>0&&<div style={{padding:"16px 20px",borderTop:"1px solid #374151"}}>
+            <div style={{display:"flex",justifyContent:"space-between",fontWeight:900,fontSize:"1.1rem",marginBottom:12}}>
+              <span>Total</span><span style={{color:"#22c55e"}}>{VOR}{total.toLocaleString()}</span>
+            </div>
+            <button onClick={()=>{setCartOpen(false);setCheckoutOpen(true);setOrderDone(false);setDisclaimerSeen(false);}}
+              style={{width:"100%",background:"#16a34a",border:"none",color:"white",padding:"12px",borderRadius:8,fontWeight:900,fontSize:"1rem",cursor:"pointer"}}>Checkout</button>
+          </div>}
+        </div>
+      </div>}
+
+      {/* Disclaimer */}
+      {checkoutOpen&&!disclaimerSeen&&<div style={{position:"fixed",inset:0,zIndex:50,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,0.7)"}}>
+        <div style={{background:"#111827",border:"1px solid #ca8a04",borderRadius:20,padding:28,maxWidth:440,margin:"0 16px",textAlign:"center",animation:"fadeIn 0.2s ease"}}>
+          <div style={{fontSize:"2.5rem",marginBottom:12}}>⚠️</div>
+          <div style={{color:"#fbbf24",fontWeight:900,fontSize:"1.2rem",marginBottom:8}}>Disclaimer</div>
+          <p style={{color:"#d1d5db",fontSize:"0.875rem",lineHeight:1.6}}>This is a <strong>fictional store</strong> for the worldbuilding project <strong>Vorhangia</strong>. The checkout form asks for payment info, but <strong>none of it is real or sent anywhere.</strong></p>
+          <p style={{color:"#22c55e",fontWeight:600,fontSize:"0.875rem",marginTop:12}}>Please use made-up information — fake name, fake card numbers, the works! 😄</p>
+          <button onClick={()=>setDisclaimerSeen(true)} style={{marginTop:20,background:"#16a34a",border:"none",color:"white",padding:"10px 32px",borderRadius:8,fontWeight:900,cursor:"pointer",fontSize:"1rem"}}>Got it, let's go!</button>
+        </div>
+      </div>}
+
+      {/* Checkout */}
+      {checkoutOpen&&disclaimerSeen&&!orderDone&&<div style={{position:"fixed",inset:0,zIndex:50,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,0.7)",overflowY:"auto",padding:"32px 0"}}>
+        <div style={{background:"#111827",border:"1px solid #374151",borderRadius:20,padding:28,maxWidth:520,width:"100%",margin:"0 16px",animation:"fadeIn 0.2s ease"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
+            <div style={{fontWeight:900,fontSize:"1.2rem",color:"#22c55e"}}>Checkout</div>
+            <button onClick={()=>setCheckoutOpen(false)} style={{background:"none",border:"none",color:"#9ca3af",cursor:"pointer",fontSize:"1.2rem"}}>✕</button>
+          </div>
+          <div style={{display:"flex",flexDirection:"column",gap:16}}>
+            {[["Full Name","name","e.g. Vorhang Citizen"],["Email","email","e.g. citizen@vorhangia.vr"],["Delivery Address","address","e.g. 1 Gihon River Rd, Vorhangia City"]].map(([label,key,ph])=>(
+              <div key={key}>
+                <label style={{fontSize:"0.7rem",color:"#9ca3af",fontWeight:600,textTransform:"uppercase"}}>{label}</label>
+                <input style={{width:"100%",marginTop:4,background:"#1f2937",border:"1px solid #374151",borderRadius:8,padding:"8px 12px",color:"white",fontSize:"0.9rem",outline:"none",boxSizing:"border-box"}}
+                  placeholder={ph} value={form[key]} onChange={e=>setForm({...form,[key]:e.target.value})}/>
+              </div>
+            ))}
+            <div style={{borderTop:"1px solid #374151",paddingTop:16}}>
+              <div style={{color:"#22c55e",fontWeight:700,fontSize:"0.875rem",marginBottom:12}}>💳 Payment Details</div>
+              <div style={{background:"#1c1400",border:"1px solid #854d0e",borderRadius:8,padding:"8px 12px",color:"#fcd34d",fontSize:"0.75rem",marginBottom:12}}>⚠️ Reminder: Use fake info! This data is never sent or stored anywhere.</div>
+              <div>
+                <label style={{fontSize:"0.7rem",color:"#9ca3af",fontWeight:600,textTransform:"uppercase"}}>Card Number</label>
+                <input style={{width:"100%",marginTop:4,background:"#1f2937",border:"1px solid #374151",borderRadius:8,padding:"8px 12px",color:"white",fontSize:"0.9rem",outline:"none",boxSizing:"border-box"}}
+                  placeholder="1234 5678 9012 3456" maxLength={19} value={form.card} onChange={e=>setForm({...form,card:e.target.value})}/>
+              </div>
+              <div style={{display:"flex",gap:12,marginTop:12}}>
+                <div style={{flex:1}}>
+                  <label style={{fontSize:"0.7rem",color:"#9ca3af",fontWeight:600,textTransform:"uppercase"}}>Expiry</label>
+                  <input style={{width:"100%",marginTop:4,background:"#1f2937",border:"1px solid #374151",borderRadius:8,padding:"8px 12px",color:"white",fontSize:"0.9rem",outline:"none",boxSizing:"border-box"}}
+                    placeholder="MM/YY" maxLength={5} value={form.expiry} onChange={e=>setForm({...form,expiry:e.target.value})}/>
+                </div>
+                <div style={{flex:1}}>
+                  <label style={{fontSize:"0.7rem",color:"#9ca3af",fontWeight:600,textTransform:"uppercase"}}>CVV</label>
+                  <input style={{width:"100%",marginTop:4,background:"#1f2937",border:"1px solid #374151",borderRadius:8,padding:"8px 12px",color:"white",fontSize:"0.9rem",outline:"none",boxSizing:"border-box"}}
+                    placeholder="123" maxLength={3} value={form.cvv} onChange={e=>setForm({...form,cvv:e.target.value})}/>
+                </div>
+              </div>
+            </div>
+            <div style={{borderTop:"1px solid #374151",paddingTop:12,display:"flex",justifyContent:"space-between",fontWeight:900,fontSize:"1.1rem"}}>
+              <span>Order Total</span><span style={{color:"#22c55e"}}>{VOR}{total.toLocaleString()}</span>
+            </div>
+            <button onClick={()=>setOrderDone(true)} style={{width:"100%",background:"#16a34a",border:"none",color:"white",padding:"14px",borderRadius:8,fontWeight:900,fontSize:"1rem",cursor:"pointer"}}>Place Order 🙏</button>
+          </div>
+        </div>
+      </div>}
+
+      {/* Confirmation */}
+      {orderDone&&<div style={{position:"fixed",inset:0,zIndex:50,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,0.7)"}}>
+        <div style={{background:"#111827",border:"1px solid #16a34a",borderRadius:20,padding:32,maxWidth:360,margin:"0 16px",textAlign:"center",animation:"fadeIn 0.2s ease"}}>
+          <div style={{fontSize:"3rem",marginBottom:16}}>✅</div>
+          <div style={{fontWeight:900,fontSize:"1.4rem",color:"#22c55e",marginBottom:8}}>Order Placed!</div>
+          <p style={{color:"#d1d5db",fontSize:"0.875rem"}}>Thank you for your purchase. May God bless your new AkbinTech gear. 🇻🇭</p>
+          <p style={{color:"#4b5563",fontSize:"0.75rem",marginTop:8}}>(This was fictional. No chips were harmed.)</p>
+          <button onClick={()=>{setOrderDone(false);setCheckoutOpen(false);setCart([]);}}
+            style={{marginTop:20,background:"#16a34a",border:"none",color:"white",padding:"10px 32px",borderRadius:8,fontWeight:900,cursor:"pointer",fontSize:"1rem"}}>Back to Store</button>
+        </div>
+      </div>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
